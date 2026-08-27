@@ -1,0 +1,13 @@
+{
+  "name": "@veiltext/ui",
+  "version": "0.2.0",
+  "type": "module",
+  "exports": {
+    "./tokens.css": "./tokens.css",
+    "./app.css": "./app.css",
+    "./createApp.js": "./createApp.js"
+  },
+  "dependencies": {
+    "vanjs-core": "^1.5.5"
+  }
+}
