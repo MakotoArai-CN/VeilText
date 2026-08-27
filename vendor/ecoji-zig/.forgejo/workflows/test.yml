@@ -1,0 +1,32 @@
+on: [push]
+jobs:
+  test:
+    runs-on: codeberg-tiny 
+    steps:
+      - uses: actions/checkout@v4
+      - uses: https://github.com/mlugg/setup-zig.git@v2
+        with:
+          version: 0.15.1
+      - name: Build
+        run: |
+          ./build.sh
+
+      - name: Ecoji Test Suite
+        run: |
+          git clone --depth 1 --branch v2.0.2 https://github.com/keith-turner/ecoji.git ecoji-test
+          cd ecoji-test/test_scripts
+          encode1_cmd="../../example_c/ecoji e 1 0" \
+          encode2_cmd="../../example_c/ecoji e 2 0" \
+          decode_cmd="../../example_c/ecoji d"  \
+          bash ecoji_test.sh > ecoji_test.out
+          cat ecoji_test.out
+          # upstream script is not setting exit code on failure
+          [ $(grep -c ERROR ecoji_test.out) == "0" ]
+          # Test the javascript code
+          export ECOJI_WASM_DIR=../../example_wasm/
+          encode1_cmd="../../example_c/ecoji e 1 0" \
+          encode2_cmd="node ../../example_wasm/ecoji-cmd.js e" \
+          decode_cmd="node ../../example_wasm/ecoji-cmd.js d" \
+          bash ./ecoji_test.sh > ecoji_test.out
+          cat ecoji_test.out
+          [ $(grep -c ERROR ecoji_test.out) == "0" ]

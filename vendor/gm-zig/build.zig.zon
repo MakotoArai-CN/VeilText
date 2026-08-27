@@ -1,0 +1,25 @@
+.{
+    .name = .gmlib,
+    .version = "0.0.0",
+    .fingerprint = 0x7232914017359a7c, // Changing this has security and trust implications.
+
+    .minimum_zig_version = "0.16.0",
+
+    .dependencies = .{
+        .zbench = .{
+            .url = "git+https://github.com/hendriknielaender/zBench#2a231fc165ab22e5ef0c2b7c8841ee86a445dffa",
+            .hash = "zbench-0.13.0-YTdc71ZAAQCUJ0w9jM6ZyLOBxDlGv2j3CqCEj49l-KcP",
+        },
+    },
+
+    .paths = .{
+        "build.zig",
+        "build.zig.zon",
+        "src",
+        "test",
+        "README.md",
+        "SM2_IMPLEMENTATION.md",
+        // For example...
+        //"LICENSE",
+    },
+}
