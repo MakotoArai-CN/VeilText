@@ -8,9 +8,10 @@ VeilText 是一个自托管文本加密与编码工具箱，使用 Zig 0.16.0 �
 
 - **加密/解密管线**：按顺序组合 Base 编码、对称加密、哈希、JS 混淆、Brainfuck 编码等步骤。
 - **AI 解码**：与普通解密同页，自动判断解码结果是否仍像密文，并继续尝试下一层解码。
-- **Base 编码**：Base16、Base32、Base58、Base64、Base85。Base64 支持无 padding、URL-safe 字符和带空白的粘贴内容。
-- **对称加密**：AES-256-GCM、ChaCha20-Poly1305、XChaCha20-Poly1305、AES-256-CBC OpenSSL/CryptoJS `Salted__` 格式。
-- **哈希**：SHA-256、SHA-512、BLAKE3、MD5。哈希步骤不可逆，只能用于加密/摘要方向。
+- **Base 编码**：Base16、Base32、Base58、Base64、Base64URL、Base85。Base64 支持无 padding、URL-safe 字符和带空白的粘贴内容。
+- **对称加密**：AES-128/256-GCM、ChaCha20-Poly1305、XChaCha20-Poly1305、XSalsa20-Poly1305、AES-256-CBC OpenSSL/CryptoJS `Salted__` 格式。
+- **哈希**：SHA-256/384/512、SHA3-256/512、BLAKE2b-256、BLAKE3、MD5。哈希步骤不可逆，只能用于加密/摘要方向。
+- **文本变换**：ROT13、XOR（需要 key）、URL 百分号编码。
 - **JS/Brainfuck 编码**：Hex Escape、Unicode Escape、Binary String、JJEncode、AAEncode、JSFuck、Eval Wrap、Constructor Wrap、Base36 ToString、Brainfuck、Brainfuck Emoji。
 - **Puzzle 模式**：将文本拆分为多个 Base64 文本碎片，支持合并恢复。
 - **模板生成器**：支持日期、随机值、UUID、词库、原神角色数据、自定义变量芯片。详见 [模板变量参考](docs/TEMPLATES.zh.md)。
@@ -156,9 +157,10 @@ sk-{date:MMDD}-{word:tech}-{random:hex:8}
 
 | 类别 | ID |
 | --- | --- |
-| Base | `base16`, `base32`, `base58`, `base64`, `base85` |
-| 对称加密 | `aes_256_gcm`, `chacha20_poly1305`, `xchacha20_poly1305`, `aes_256_cbc` |
-| 哈希 | `sha256`, `sha512`, `blake3`, `md5` |
+| Base | `base16`, `base32`, `base58`, `base64`, `base64url`, `base85` |
+| 对称加密 | `aes_128_gcm`, `aes_256_gcm`, `chacha20_poly1305`, `xchacha20_poly1305`, `xsalsa20_poly1305`, `aes_256_cbc`, `sm4_cbc` |
+| 哈希 | `sha256`, `sha384`, `sha512`, `sha3_256`, `sha3_512`, `blake2b_256`, `blake3`, `md5`, `sm3` |
+| 文本 | `rot13`, `xor`, `url_encode`, `emoji_text`, `ecoji` |
 | JS 编码 | `js_hex_escape`, `js_unicode_escape`, `js_binary_string`, `js_jjencode`, `js_aaencode`, `js_jsfuck`, `js_eval_wrap`, `js_constructor_wrap`, `js_base36_tostring` |
 | Brainfuck | `bf_text`, `bf_emoji` |
 
@@ -175,6 +177,7 @@ veiltext_supported_algorithms_len() -> usize
 veiltext_alloc(len) -> ptr
 veiltext_free(ptr, len)
 veiltext_transform(algorithm, mode, ptr, len) -> 1/0
+veiltext_transform_keyed(algorithm, mode, ptr, len, key_ptr, key_len) -> 1/0
 veiltext_result_ptr() -> ptr
 veiltext_result_len() -> len
 veiltext_last_error() -> u32
@@ -182,6 +185,16 @@ veiltext_clear_result()
 ```
 
 算法编号和 JS 调用示例见 [docs/WASM.zh.md](docs/WASM.zh.md)。
+
+## 多语言绑定
+
+HTTP / WASM 调用封装见 [`bindings/`](bindings/README.md)：
+
+- Python：
+- PHP：`bindings/python/veiltext.py`
+- Go：`bindings/go/veiltext.go`
+- C（libcurl）：`bindings/c/veiltext_client.*`
+- JavaScript/TypeScript（WASM）：`web/veiltext.js`
 
 ## 项目结构
 

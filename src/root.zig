@@ -17,6 +17,14 @@ pub const crypto_brainfuck = @import("crypto/brainfuck.zig");
 pub const crypto_openssl_compat = @import("crypto/openssl_compat.zig");
 pub const crypto_puzzle = @import("crypto/puzzle.zig");
 pub const crypto_record = @import("crypto/record.zig");
+pub const crypto_text = @import("crypto/text.zig");
+pub const crypto_emoji = @import("crypto/emoji.zig");
+pub const crypto_sm3 = @import("crypto/sm3.zig");
+pub const crypto_sm4 = @import("crypto/sm4.zig");
+pub const crypto_gm_ecoji = @import("crypto/gm_ecoji.zig");
+pub const crypto_extra_codecs = @import("crypto/extra_codecs.zig");
+pub const crypto_ctf_text = @import("crypto/ctf_text.zig");
+pub const crypto_feature_tests = @import("crypto/feature_tests.zig");
 
 // Generator modules
 pub const gen_date = @import("generator/date.zig");

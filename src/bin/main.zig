@@ -22,7 +22,7 @@ pub fn main(init: std.process.Init) !void {
             if (args.next()) |val| {
                 cfg.port = std.fmt.parseInt(u16, val, 10) catch {
                     std.log.err("Invalid port: {s}", .{val});
-                    return error.InvalidArgs;
+                    std.process.exit(1);
                 };
             }
         } else if (std.mem.eql(u8, arg, "-bind") or std.mem.eql(u8, arg, "--bind")) {
@@ -45,6 +45,10 @@ pub fn main(init: std.process.Init) !void {
         } else if (std.mem.eql(u8, arg, "-v") or std.mem.eql(u8, arg, "--version")) {
             std.debug.print("{s} v{s}\n", .{ config.app_name, config.app_version });
             return;
+        } else {
+            std.log.err("Unknown argument: {s}", .{arg});
+            printUsage();
+            std.process.exit(1);
         }
     }
 
@@ -78,7 +82,16 @@ pub fn main(init: std.process.Init) !void {
     const written = w.buffered();
     std.debug.print("{s}", .{written});
 
-    try server.start(allocator, init.io, init.environ_map, cfg);
+    server.start(allocator, init.io, init.environ_map, cfg) catch |err| {
+        // Exit cleanly without a Zig stack dump for expected startup failures.
+        switch (err) {
+            error.AddressInUse, error.DataDirUnavailable => std.process.exit(1),
+            else => {
+                std.log.err("Server failed to start: {}", .{err});
+                std.process.exit(1);
+            },
+        }
+    };
 }
 
 fn printUsage() void {

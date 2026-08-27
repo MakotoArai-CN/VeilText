@@ -85,12 +85,13 @@ Errors throw `VeilTextError` with a numeric `.code` matching the table below.
 If you don't want to use the JS bindings, here's the raw export surface.
 
 ```text
-veiltext_wasm_abi_version() -> u32
+veiltext_wasm_abi_version() -> u32          # currently 2
 veiltext_supported_algorithms_ptr() -> usize
 veiltext_supported_algorithms_len() -> usize
 veiltext_alloc(len: usize) -> usize
 veiltext_free(ptr: usize, len: usize) -> void
 veiltext_transform(algorithm: u32, mode: u32, ptr: usize, len: usize) -> u32
+veiltext_transform_keyed(algorithm: u32, mode: u32, ptr: usize, len: usize, key_ptr: usize, key_len: usize) -> u32
 veiltext_result_ptr() -> usize
 veiltext_result_len() -> usize
 veiltext_last_error() -> u32
@@ -126,10 +127,20 @@ Hash algorithms ignore mode and always return hex digests.
 | `2` | base58 |
 | `3` | base64 |
 | `4` | base85 |
+| `5` | base64url |
 | `20` | sha256 |
 | `21` | sha512 |
 | `22` | blake3 |
 | `23` | md5 |
+| `24` | sha384 |
+| `25` | sha3_256 |
+| `26` | sha3_512 |
+| `27` | blake2b_256 |
+| `28` | sm3 |
+| `30` | rot13 |
+| `31` | url_encode |
+| `32` | xor (requires key via `veiltext_transform_keyed`) |
+| `33` | emoji_text |
 | `40` | js_hex_escape |
 | `41` | js_unicode_escape |
 | `42` | js_binary_string |
@@ -154,6 +165,7 @@ AES/ChaCha/OpenSSL CBC are intentionally not exported in the current wasm ABI be
 | `3` | invalid mode |
 | `4` | transform failed |
 | `5` | out of memory |
+| `6` | missing key |
 
 ## Manual ABI Example (no bindings)
 

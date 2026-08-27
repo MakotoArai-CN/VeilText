@@ -8,15 +8,27 @@ VeilText は Zig 0.16.0 で実装されたセルフホスト型のテキスト�
 
 - **パイプライン処理**：Base エンコード、対称暗号、ハッシュ、JS 難読化形式、Brainfuck コーデックを組み合わせ可能。
 - **AI デコード**：入力の特徴から多層エンコードを推定し、再帰的に復号/デコードを試行。
-- **Base コーデック**：Base16、Base32、Base58、Base64、Base85。Base64 は padding なし、URL-safe、空白入り貼り付けにも対応。
-- **対称暗号**：AES-256-GCM、ChaCha20-Poly1305、XChaCha20-Poly1305、OpenSSL/CryptoJS 互換 AES-256-CBC `Salted__`。
-- **ハッシュ**：SHA-256、SHA-512、BLAKE3、MD5。
+- **Base コーデック**：Base16、Base32、Base58、Base64、Base64URL、Base85。Base64 は padding なし、URL-safe、空白入り貼り付けにも対応。
+- **対称暗号**：AES-128/256-GCM、ChaCha20-Poly1305、XChaCha20-Poly1305、XSalsa20-Poly1305、OpenSSL/CryptoJS 互換 AES-256-CBC `Salted__`。
+- **ハッシュ**：SHA-256/384/512、SHA3-256/512、BLAKE2b-256、BLAKE3、MD5。
+- **テキスト変換**：ROT13、XOR（key 必須）、URL パーセントエンコード。
 - **JS / Brainfuck**：Hex Escape、Unicode Escape、Binary String、JJEncode、AAEncode、JSFuck、Eval Wrap、Constructor Wrap、Base36 ToString、Brainfuck、Brainfuck Emoji。
 - **Puzzle モード**：テキストを Base64 の複数ピースに分割し、後で結合。
 - **テンプレート生成**：日付、ランダム値、UUID、ワードバンク、原神キャラクターデータ、カスタム変数。詳細は [テンプレートリファレンス](docs/TEMPLATES.ja.md)。
 - **AI アシスタント**：OpenAI 互換 API と Claude API に対応。
 - **ローカル履歴**：`.veiltext-data/.veiltext.db` に履歴とテンプレートデータを保存。
 - **WebAssembly コア**：`zig-out/bin/Wasm/veiltext-core.wasm`。
+
+## 言語バインディング
+
+HTTP / WASM 呼び出し例は [`bindings/`](bindings/README.md) を参照：
+
+- Python: `bindings/python/veiltext.py`
+- PHP: `bindings/php/VeilText.php`
+- Go: `bindings/go/veiltext.go`
+- C (libcurl): `bindings/c/veiltext_client.*`
+- JavaScript/TypeScript (WASM): `web/veiltext.js`
+
 
 ## 要件
 
@@ -89,9 +101,10 @@ zig-out/bin/Wasm/veiltext-core.wasm
 
 | 種類 | ID |
 | --- | --- |
-| Base | `base16`, `base32`, `base58`, `base64`, `base85` |
-| 対称暗号 | `aes_256_gcm`, `chacha20_poly1305`, `xchacha20_poly1305`, `aes_256_cbc` |
-| ハッシュ | `sha256`, `sha512`, `blake3`, `md5` |
+| Base | `base16`, `base32`, `base58`, `base64`, `base64url`, `base85` |
+| 対称暗号 | `aes_128_gcm`, `aes_256_gcm`, `chacha20_poly1305`, `xchacha20_poly1305`, `xsalsa20_poly1305`, `aes_256_cbc`, `sm4_cbc` |
+| ハッシュ | `sha256`, `sha384`, `sha512`, `sha3_256`, `sha3_512`, `blake2b_256`, `blake3`, `md5`, `sm3` |
+| テキスト | `rot13`, `xor`, `url_encode`, `emoji_text`, `ecoji` |
 | JS | `js_hex_escape`, `js_unicode_escape`, `js_binary_string`, `js_jjencode`, `js_aaencode`, `js_jsfuck`, `js_eval_wrap`, `js_constructor_wrap`, `js_base36_tostring` |
 | Brainfuck | `bf_text`, `bf_emoji` |
 

@@ -9,6 +9,7 @@
         "build.zig.zon",
         "src",
         "data",
+        "vendor",
         "CLAUDE.md",
     },
 }

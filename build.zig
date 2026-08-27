@@ -98,12 +98,26 @@ pub fn build(b: *std.Build) void {
         .cpu_arch = .wasm32,
         .os_tag = .freestanding,
     });
+    const wasm_gmlib = b.createModule(.{
+        .root_source_file = b.path("vendor/gm-zig/src/root.zig"),
+        .target = wasm_target,
+        .optimize = dist_optimize,
+    });
+    const wasm_ecoji = b.createModule(.{
+        .root_source_file = b.path("vendor/ecoji-zig/library/ecoji.zig"),
+        .target = wasm_target,
+        .optimize = dist_optimize,
+    });
     const wasm_exe = b.addExecutable(.{
         .name = "veiltext-core",
         .root_module = b.createModule(.{
             .root_source_file = b.path("src/wasm.zig"),
             .target = wasm_target,
             .optimize = dist_optimize,
+            .imports = &.{
+                .{ .name = "gmlib", .module = wasm_gmlib },
+                .{ .name = "ecoji", .module = wasm_ecoji },
+            },
         }),
     });
     wasm_exe.entry = .disabled;
@@ -168,12 +182,26 @@ pub fn build(b: *std.Build) void {
         .root_module = coreModule(b, native_target, optimize),
     });
     const run_tests = b.addRunArtifact(tests);
+    const wasm_test_gmlib = b.createModule(.{
+        .root_source_file = b.path("vendor/gm-zig/src/root.zig"),
+        .target = native_target,
+        .optimize = optimize,
+    });
+    const wasm_test_ecoji = b.createModule(.{
+        .root_source_file = b.path("vendor/ecoji-zig/library/ecoji.zig"),
+        .target = native_target,
+        .optimize = optimize,
+    });
     const wasm_tests = b.addTest(.{
         .name = "veiltext-wasm-test",
         .root_module = b.createModule(.{
             .root_source_file = b.path("src/wasm.zig"),
             .target = native_target,
             .optimize = optimize,
+            .imports = &.{
+                .{ .name = "gmlib", .module = wasm_test_gmlib },
+                .{ .name = "ecoji", .module = wasm_test_ecoji },
+            },
         }),
     });
     const run_wasm_tests = b.addRunArtifact(wasm_tests);
@@ -183,10 +211,24 @@ pub fn build(b: *std.Build) void {
 }
 
 fn coreModule(b: *std.Build, target: std.Build.ResolvedTarget, optimize: std.builtin.OptimizeMode) *std.Build.Module {
+    const gmlib = b.createModule(.{
+        .root_source_file = b.path("vendor/gm-zig/src/root.zig"),
+        .target = target,
+        .optimize = optimize,
+    });
+    const ecoji = b.createModule(.{
+        .root_source_file = b.path("vendor/ecoji-zig/library/ecoji.zig"),
+        .target = target,
+        .optimize = optimize,
+    });
     return b.createModule(.{
         .root_source_file = b.path("src/root.zig"),
         .target = target,
         .optimize = optimize,
+        .imports = &.{
+            .{ .name = "gmlib", .module = gmlib },
+            .{ .name = "ecoji", .module = ecoji },
+        },
     });
 }
 

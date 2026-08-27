@@ -78,9 +78,10 @@ Full user-facing API docs:
 ## Pipeline Algorithm IDs
 
 ```text
-base16, base32, base58, base64, base85
-aes_256_gcm, chacha20_poly1305, xchacha20_poly1305, aes_256_cbc
-sha256, sha512, blake3, md5
+base16, base32, base58, base64, base64url, base85
+aes_128_gcm, aes_256_gcm, chacha20_poly1305, xchacha20_poly1305, xsalsa20_poly1305, aes_256_cbc, sm4_cbc
+sha256, sha384, sha512, sha3_256, sha3_512, blake2b_256, blake3, md5, sm3
+rot13, xor, url_encode, emoji_text
 js_hex_escape, js_unicode_escape, js_binary_string, js_jjencode, js_aaencode
 js_jsfuck, js_eval_wrap, js_constructor_wrap, js_base36_tostring
 bf_text, bf_emoji

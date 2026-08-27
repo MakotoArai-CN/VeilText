@@ -131,7 +131,7 @@ pub fn printBanner(w: anytype, caps: TermCaps, version: []const u8, url: []const
         const ver_line = std.fmt.bufPrint(&ver_buf, "v{s}  \xc2\xb7  {s}", .{ version, url }) catch "VeilText";
         try printBoxRow(w, caps, inner, ver_line);
 
-        try printBoxRow(w, caps, inner, "AES-256-GCM \xc2\xb7 ChaCha20 \xc2\xb7 BLAKE3 \xc2\xb7 Argon2");
+        try printBoxRow(w, caps, inner, "AES-256-GCM \xc2\xb7 ChaCha20 \xc2\xb7 BLAKE3 \xc2\xb7 SHA-3");
         try printBoxBorder(w, caps, inner, boxBottomLeft(caps), boxBottomRight(caps));
         try w.print("{s}", .{c(caps, Color.reset)});
         try writeBlankLine(w);

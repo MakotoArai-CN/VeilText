@@ -64,11 +64,11 @@ function copyExtensionAssets() {
         };
       }
       if (manifest.background) {
-        // Dual fields: Chromium ignores unknown; Firefox uses scripts when present.
+        // Chrome MV3 rejects background.scripts together with service_worker
+        // ("无法加载清单"). Firefox 128+ accepts service_worker.
         manifest.background = {
           service_worker: "background.js",
           type: "module",
-          scripts: ["background.js"],
         };
       }
       writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + "\n");

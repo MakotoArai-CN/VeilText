@@ -24,6 +24,7 @@ pub const ServerState = struct {
     io: std.Io,
     environ_map: *const std.process.Environ.Map,
     cfg: config.Runtime,
+    instance_lock: ?std.Io.File = null,
     database: *db_mod.DB,
     hist: *history_mod.History,
     template_data: wordbank_mod.TemplateData,
@@ -39,7 +40,12 @@ pub const ServerState = struct {
         environ_map: *const std.process.Environ.Map,
         cfg: config.Runtime,
     ) !ServerState {
-        std.Io.Dir.cwd().createDirPath(io, cfg.data_dir) catch {};
+        std.Io.Dir.cwd().createDirPath(io, cfg.data_dir) catch |err| {
+            std.log.err("Failed to create data directory '{s}': {}", .{ cfg.data_dir, err });
+            return error.DataDirUnavailable;
+        };
+
+        const instance_lock = try acquireInstanceLock(io, cfg.data_dir);
 
         const database = try allocator.create(db_mod.DB);
         database.* = try db_mod.DB.init(allocator, io, cfg.data_dir, cfg.db_file);
@@ -62,6 +68,7 @@ pub const ServerState = struct {
             .io = io,
             .environ_map = environ_map,
             .cfg = cfg,
+            .instance_lock = instance_lock,
             .database = database,
             .hist = hist,
             .template_data = template_data,
@@ -78,6 +85,10 @@ pub const ServerState = struct {
         self.allocator.destroy(self.hist);
         self.database.deinit();
         self.allocator.destroy(self.database);
+        if (self.instance_lock) |*lock_file| {
+            lock_file.close(self.io);
+            self.instance_lock = null;
+        }
     }
 };
 
@@ -115,10 +126,24 @@ pub fn start(
         return error.InvalidAddress;
     };
 
-    var listener = try address.listen(io, .{
+    // Prefer exclusive bind. Windows may still allow SO_REUSEADDR dual-bind, so
+    // instance exclusivity is also enforced via data-dir lock in ServerState.init.
+    var listener = address.listen(io, .{
         .mode = .stream,
-        .reuse_address = true,
-    });
+        .reuse_address = false,
+    }) catch |err| {
+        switch (err) {
+            error.AddressInUse => {
+                std.log.err("Port {d} is already in use on {s}", .{ cfg.port, cfg.bind_host });
+                std.log.err("Stop the other VeilText process, or start with -port <other>", .{});
+                return error.AddressInUse;
+            },
+            else => {
+                std.log.err("Failed to listen on {s}:{d}: {}", .{ cfg.bind_host, cfg.port, err });
+                return err;
+            },
+        }
+    };
     defer listener.deinit(io);
 
     std.log.info("{s} v{s} listening on {s}:{d}", .{
@@ -153,6 +178,41 @@ pub fn start(
         };
         thread.detach();
     }
+}
+
+
+/// Keep only one VeilText process per data directory.
+/// Uses an exclusive non-blocking file lock (no network connect probe).
+fn acquireInstanceLock(io: std.Io, data_dir: []const u8) !std.Io.File {
+    var path_buf: [std.fs.max_path_bytes]u8 = undefined;
+    const lock_path = std.fmt.bufPrint(&path_buf, "{s}{c}veiltext.instance.lock", .{
+        data_dir,
+        std.fs.path.sep,
+    }) catch {
+        std.log.err("Data directory path too long: {s}", .{data_dir});
+        return error.DataDirUnavailable;
+    };
+
+    return std.Io.Dir.cwd().createFile(io, lock_path, .{
+        .read = true,
+        .truncate = false,
+        .lock = .exclusive,
+        .lock_nonblocking = true,
+    }) catch |err| switch (err) {
+        error.WouldBlock => {
+            std.log.err("Another VeilText process is already using data dir '{s}'", .{data_dir});
+            std.log.err("Stop the other process, or start with -data <other-dir>", .{});
+            return error.AddressInUse;
+        },
+        error.AccessDenied => {
+            std.log.err("Permission denied creating lock file in '{s}'", .{data_dir});
+            return error.DataDirUnavailable;
+        },
+        else => {
+            std.log.err("Failed to create instance lock in '{s}': {}", .{ data_dir, err });
+            return error.DataDirUnavailable;
+        },
+    };
 }
 
 fn connectionMain(ctx: *ConnectionContext) void {
@@ -987,7 +1047,8 @@ fn buildAiToolSystemPrompt(alloc: std.mem.Allocator, mode_prompt: []const u8) ![
         \\- get_time args: timezone
         \\- system_info args: none
         \\
-        \\Supported algorithms: base16, base32, base58, base64, base85, aes_256_gcm, chacha20_poly1305, xchacha20_poly1305, aes_256_cbc, bf_text, bf_emoji, js_hex_escape, js_unicode_escape, js_binary_string, js_jjencode, js_aaencode, js_jsfuck, js_eval_wrap, js_constructor_wrap, js_base36_tostring.
+        \\Supported algorithms: base16, base32, base58, base64, base64url, base85, base45, base62, aes_128_gcm, aes_256_gcm, chacha20_poly1305, xchacha20_poly1305, xsalsa20_poly1305, aes_256_cbc, sha1, sha256, sha384, sha512, sha3_256, sha3_512, blake2b_256, blake3, md5, rot13, rot47, rot5, xor, url_encode, emoji_text, ecoji, quoted_printable, uuencode, zlib_base64, morse, atbash, bacon, vigenere, keyboard_shift, rail_fence, zero_width, sm3, sm4_cbc, zuc, sm2, bf_text, bf_emoji, js_hex_escape, js_unicode_escape, js_binary_string, js_jjencode, js_aaencode, js_jsfuck, js_eval_wrap, js_constructor_wrap, js_base36_tostring.
+
         \\If a tool is required, request exactly one tool at a time.
         \\When enough information is available, return a final response.
         \\
@@ -1476,15 +1537,47 @@ fn stepTypeId(step_type: crypto_engine.StepType) []const u8 {
         .base32 => "base32",
         .base58 => "base58",
         .base64 => "base64",
+        .base64url => "base64url",
         .base85 => "base85",
+        .base45 => "base45",
+        .base62 => "base62",
+        .aes_128_gcm => "aes_128_gcm",
         .aes_256_gcm => "aes_256_gcm",
         .chacha20_poly1305 => "chacha20_poly1305",
         .xchacha20_poly1305 => "xchacha20_poly1305",
+        .xsalsa20_poly1305 => "xsalsa20_poly1305",
         .aes_256_cbc => "aes_256_cbc",
+        .sm4_cbc => "sm4_cbc",
+        .zuc => "zuc",
+        .sm2 => "sm2",
+        .hash_sha1 => "sha1",
         .hash_sha256 => "sha256",
+        .hash_sha384 => "sha384",
         .hash_sha512 => "sha512",
+        .hash_sha3_256 => "sha3_256",
+        .hash_sha3_512 => "sha3_512",
+        .hash_blake2b_256 => "blake2b_256",
         .hash_blake3 => "blake3",
         .hash_md5 => "md5",
+        .hash_sm3 => "sm3",
+        .rot13 => "rot13",
+        .rot47 => "rot47",
+        .rot5 => "rot5",
+        .xor => "xor",
+        .reverse => "reverse",
+        .url_encode => "url_encode",
+        .emoji_text => "emoji_text",
+        .ecoji => "ecoji",
+        .quoted_printable => "quoted_printable",
+        .uuencode => "uuencode",
+        .zlib_base64 => "zlib_base64",
+        .morse => "morse",
+        .atbash => "atbash",
+        .bacon => "bacon",
+        .vigenere => "vigenere",
+        .keyboard_shift => "keyboard_shift",
+        .rail_fence => "rail_fence",
+        .zero_width => "zero_width",
         .js_hex_escape => "js_hex_escape",
         .js_unicode_escape => "js_unicode_escape",
         .js_binary_string => "js_binary_string",

@@ -162,14 +162,36 @@ fn renderAlgoSelect(w: *std.Io.Writer, id: []const u8) !void {
     try w.writeAll("<div class=\"custom-select-trigger\" onclick=\"toggleDD(this,event)\"><span>Base64</span><span class=\"arrow\">\xe2\x96\xbe</span></div>");
     try w.writeAll("<div class=\"custom-select-options\">");
     try w.writeAll("<div class=\"custom-select-option selected\" data-value=\"base64\" onclick=\"selOpt(this)\">Base64</div>");
+    try w.writeAll("<div class=\"custom-select-option\" data-value=\"base64url\" onclick=\"selOpt(this)\">Base64URL</div>");
     try w.writeAll("<div class=\"custom-select-option\" data-value=\"base32\" onclick=\"selOpt(this)\">Base32</div>");
     try w.writeAll("<div class=\"custom-select-option\" data-value=\"base16\" onclick=\"selOpt(this)\">Base16</div>");
     try w.writeAll("<div class=\"custom-select-option\" data-value=\"base58\" onclick=\"selOpt(this)\">Base58</div>");
     try w.writeAll("<div class=\"custom-select-option\" data-value=\"base85\" onclick=\"selOpt(this)\">Base85</div>");
+    try w.writeAll("<div class=\"custom-select-option\" data-value=\"aes_128_gcm\" onclick=\"selOpt(this)\">AES-128-GCM</div>");
     try w.writeAll("<div class=\"custom-select-option\" data-value=\"aes_256_gcm\" onclick=\"selOpt(this)\">AES-256-GCM</div>");
     try w.writeAll("<div class=\"custom-select-option\" data-value=\"chacha20_poly1305\" onclick=\"selOpt(this)\">ChaCha20-Poly1305</div>");
     try w.writeAll("<div class=\"custom-select-option\" data-value=\"xchacha20_poly1305\" onclick=\"selOpt(this)\">XChaCha20-Poly1305</div>");
+    try w.writeAll("<div class=\"custom-select-option\" data-value=\"xsalsa20_poly1305\" onclick=\"selOpt(this)\">XSalsa20-Poly1305</div>");
     try w.writeAll("<div class=\"custom-select-option\" data-value=\"aes_256_cbc\" onclick=\"selOpt(this)\">AES-256-CBC (OpenSSL/CryptoJS)</div>");
+    try w.writeAll("<div class=\"custom-select-option\" data-value=\"sm4_cbc\" onclick=\"selOpt(this)\">SM4-CBC</div>");
+    try w.writeAll("<div class=\"custom-select-option\" data-value=\"zuc\" onclick=\"selOpt(this)\">ZUC</div>");
+    try w.writeAll("<div class=\"custom-select-option\" data-value=\"sm2\" onclick=\"selOpt(this)\">SM2</div>");
+    try w.writeAll("<div class=\"custom-select-separator\">\xe2\x94\x80\xe2\x94\x80 Hash / Text \xe2\x94\x80\xe2\x94\x80</div>");
+    try w.writeAll("<div class=\"custom-select-option\" data-value=\"sha256\" onclick=\"selOpt(this)\">SHA-256</div>");
+    try w.writeAll("<div class=\"custom-select-option\" data-value=\"sha384\" onclick=\"selOpt(this)\">SHA-384</div>");
+    try w.writeAll("<div class=\"custom-select-option\" data-value=\"sha512\" onclick=\"selOpt(this)\">SHA-512</div>");
+    try w.writeAll("<div class=\"custom-select-option\" data-value=\"sha3_256\" onclick=\"selOpt(this)\">SHA3-256</div>");
+    try w.writeAll("<div class=\"custom-select-option\" data-value=\"sha3_512\" onclick=\"selOpt(this)\">SHA3-512</div>");
+    try w.writeAll("<div class=\"custom-select-option\" data-value=\"blake2b_256\" onclick=\"selOpt(this)\">BLAKE2b-256</div>");
+    try w.writeAll("<div class=\"custom-select-option\" data-value=\"blake3\" onclick=\"selOpt(this)\">BLAKE3</div>");
+    try w.writeAll("<div class=\"custom-select-option\" data-value=\"md5\" onclick=\"selOpt(this)\">MD5</div>");
+    try w.writeAll("<div class=\"custom-select-option\" data-value=\"sm3\" onclick=\"selOpt(this)\">SM3</div>");
+    try w.writeAll("<div class=\"custom-select-option\" data-value=\"rot13\" onclick=\"selOpt(this)\">ROT13</div>");
+    try w.writeAll("<div class=\"custom-select-option\" data-value=\"xor\" onclick=\"selOpt(this)\">XOR</div>");
+    try w.writeAll("<div class=\"custom-select-option\" data-value=\"reverse\" onclick=\"selOpt(this)\">Reverse (bytes)</div>");
+    try w.writeAll("<div class=\"custom-select-option\" data-value=\"url_encode\" onclick=\"selOpt(this)\">URL Encode</div>");
+    try w.writeAll("<div class=\"custom-select-option\" data-value=\"emoji_text\" onclick=\"selOpt(this)\">Emoji Text</div>");
+    try w.writeAll("<div class=\"custom-select-option\" data-value=\"ecoji\" onclick=\"selOpt(this)\">Ecoji</div>");
     try w.writeAll("<div class=\"custom-select-separator\">\xe2\x94\x80\xe2\x94\x80 JS Obfuscation \xe2\x94\x80\xe2\x94\x80</div>");
     try w.writeAll("<div class=\"custom-select-option\" data-value=\"js_hex_escape\" onclick=\"selOpt(this)\">Hex Escape (\\xNN)</div>");
     try w.writeAll("<div class=\"custom-select-option\" data-value=\"js_unicode_escape\" onclick=\"selOpt(this)\">Unicode Escape (\\uNNNN)</div>");
@@ -191,10 +213,16 @@ fn renderPuzzleAlgoSelect(w: *std.Io.Writer) !void {
     try w.writeAll("<div class=\"custom-select-trigger\" onclick=\"toggleDD(this,event)\"><span>AES-256-GCM</span><span class=\"arrow\">\xe2\x96\xbe</span></div>");
     try w.writeAll("<div class=\"custom-select-options\">");
     try w.writeAll("<div class=\"custom-select-option selected\" data-value=\"aes_256_gcm\" onclick=\"selOpt(this)\">AES-256-GCM</div>");
+    try w.writeAll("<div class=\"custom-select-option\" data-value=\"aes_128_gcm\" onclick=\"selOpt(this)\">AES-128-GCM</div>");
     try w.writeAll("<div class=\"custom-select-option\" data-value=\"chacha20_poly1305\" onclick=\"selOpt(this)\">ChaCha20-Poly1305</div>");
     try w.writeAll("<div class=\"custom-select-option\" data-value=\"xchacha20_poly1305\" onclick=\"selOpt(this)\">XChaCha20-Poly1305</div>");
+    try w.writeAll("<div class=\"custom-select-option\" data-value=\"xsalsa20_poly1305\" onclick=\"selOpt(this)\">XSalsa20-Poly1305</div>");
     try w.writeAll("<div class=\"custom-select-option\" data-value=\"aes_256_cbc\" onclick=\"selOpt(this)\">AES-256-CBC (OpenSSL/CryptoJS)</div>");
+    try w.writeAll("<div class=\"custom-select-option\" data-value=\"sm4_cbc\" onclick=\"selOpt(this)\">SM4-CBC</div>");
+    try w.writeAll("<div class=\"custom-select-option\" data-value=\"zuc\" onclick=\"selOpt(this)\">ZUC</div>");
+    try w.writeAll("<div class=\"custom-select-option\" data-value=\"sm2\" onclick=\"selOpt(this)\">SM2</div>");
     try w.writeAll("<div class=\"custom-select-option\" data-value=\"base64\" onclick=\"selOpt(this)\">Base64</div>");
+    try w.writeAll("<div class=\"custom-select-option\" data-value=\"base64url\" onclick=\"selOpt(this)\">Base64URL</div>");
     try w.writeAll("<div class=\"custom-select-option\" data-value=\"base32\" onclick=\"selOpt(this)\">Base32</div>");
     try w.writeAll("<div class=\"custom-select-option\" data-value=\"base16\" onclick=\"selOpt(this)\">Base16</div>");
     try w.writeAll("<div class=\"custom-select-option\" data-value=\"base58\" onclick=\"selOpt(this)\">Base58</div>");
@@ -723,7 +751,7 @@ const app_js =
     \\}
     \\function needsKey(steps){
     \\  for(var i=0;i<steps.length;i++){
-    \\    var s=steps[i];if(s.indexOf('aes')>=0||s.indexOf('chacha')>=0||s.indexOf('xchacha')>=0||s==='aes_256_cbc')return true;
+    \\    var s=steps[i];if(s.indexOf('aes')>=0||s.indexOf('chacha')>=0||s.indexOf('xchacha')>=0||s.indexOf('xsalsa')>=0||s.indexOf('sm4')>=0||s==='zuc'||s==='sm2'||s==='xor')return true;
     \\  }return false;
     \\}
     \\function buildSteps(arr,key){

@@ -19,12 +19,13 @@ zig-out/bin/Wasm/veiltext-core.wasm
 ## 导出函数
 
 ```text
-veiltext_wasm_abi_version() -> u32
+veiltext_wasm_abi_version() -> u32          # 当前为 2
 veiltext_supported_algorithms_ptr() -> usize
 veiltext_supported_algorithms_len() -> usize
 veiltext_alloc(len: usize) -> usize
 veiltext_free(ptr: usize, len: usize) -> void
 veiltext_transform(algorithm: u32, mode: u32, ptr: usize, len: usize) -> u32
+veiltext_transform_keyed(algorithm: u32, mode: u32, ptr: usize, len: usize, key_ptr: usize, key_len: usize) -> u32
 veiltext_result_ptr() -> usize
 veiltext_result_len() -> usize
 veiltext_last_error() -> u32
@@ -61,10 +62,20 @@ veiltext_clear_result() -> void
 | `2` | base58 |
 | `3` | base64 |
 | `4` | base85 |
+| `5` | base64url |
 | `20` | sha256 |
 | `21` | sha512 |
 | `22` | blake3 |
 | `23` | md5 |
+| `24` | sha384 |
+| `25` | sha3_256 |
+| `26` | sha3_512 |
+| `27` | blake2b_256 |
+| `28` | sm3 |
+| `30` | rot13 |
+| `31` | url_encode |
+| `32` | xor |
+| `33` | emoji_text |
 | `40` | js_hex_escape |
 | `41` | js_unicode_escape |
 | `42` | js_binary_string |
@@ -77,7 +88,7 @@ veiltext_clear_result() -> void
 | `60` | bf_text |
 | `61` | bf_emoji |
 
-wasm 当前不导出 AES/ChaCha/OpenSSL CBC。原因是这些算法需要更明确的密钥输入 ABI，并且通常还需要随机 nonce/salt。原生 HTTP API 已完整支持这些算法。
+wasm 当前不导出 AES/ChaCha/XSalsa/OpenSSL CBC。这些对称算法需要密钥与随机 nonce/salt 的专用 ABI；请使用原生 HTTP API。`xor` 可通过 `veiltext_transform_keyed` 传入密钥。
 
 ## 错误码
 
@@ -89,6 +100,7 @@ wasm 当前不导出 AES/ChaCha/OpenSSL CBC。原因是这些算法需要更明�
 | `3` | mode 无效 |
 | `4` | 转换失败，例如输入格式无效 |
 | `5` | 内存不足 |
+| `6` | 缺少密钥 |
 
 ## Node.js 示例
 

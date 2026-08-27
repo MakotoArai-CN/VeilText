@@ -268,6 +268,19 @@ pub fn base64Decode(allocator: std.mem.Allocator, encoded: []const u8) ![]u8 {
     return out;
 }
 
+pub fn base64UrlEncode(allocator: std.mem.Allocator, data: []const u8) ![]u8 {
+    const encoder = std.base64.url_safe_no_pad.Encoder;
+    const len = encoder.calcSize(data.len);
+    const out = try allocator.alloc(u8, len);
+    _ = encoder.encode(out, data);
+    return out;
+}
+
+pub fn base64UrlDecode(allocator: std.mem.Allocator, encoded: []const u8) ![]u8 {
+    // Reuse flexible decoder which already accepts URL-safe alphabets.
+    return base64Decode(allocator, encoded);
+}
+
 // ═══════════════════════════════════════════════════════════════════
 //  Base85 (Ascii85 / Z85 variant)
 // ═══════════════════════════════════════════════════════════════════
@@ -368,6 +381,7 @@ pub const BaseEncoding = enum {
     base32,
     base58,
     base64,
+    base64url,
     base85,
 
     pub fn name(self: BaseEncoding) []const u8 {
@@ -376,6 +390,7 @@ pub const BaseEncoding = enum {
             .base32 => "Base32",
             .base58 => "Base58",
             .base64 => "Base64",
+            .base64url => "Base64URL",
             .base85 => "Base85",
         };
     }
@@ -388,6 +403,7 @@ pub fn encode(allocator: std.mem.Allocator, encoding: BaseEncoding, data: []cons
         .base32 => base32Encode(allocator, data),
         .base58 => base58Encode(allocator, data),
         .base64 => base64Encode(allocator, data),
+        .base64url => base64UrlEncode(allocator, data),
         .base85 => base85Encode(allocator, data),
     };
 }
@@ -399,6 +415,7 @@ pub fn decode(allocator: std.mem.Allocator, encoding: BaseEncoding, data: []cons
         .base32 => base32Decode(allocator, data),
         .base58 => base58Decode(allocator, data),
         .base64 => base64Decode(allocator, data),
+        .base64url => base64UrlDecode(allocator, data),
         .base85 => base85Decode(allocator, data),
     };
 }

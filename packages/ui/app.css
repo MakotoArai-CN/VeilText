@@ -99,19 +99,22 @@ html.vt-ext-shell[data-vt-mode="float"] body {
 }
 .vt-toolbar {
   display: flex; flex-wrap: nowrap; gap: 8px; align-items: center; margin: 0 0 8px;
+  width: 100%; max-width: 100%; min-width: 0;
 }
 .vt-toolbar-algo { flex: 1; min-width: 0; }
 .vt-toolbar-algo .vt-select { width: 100%; padding: 8px 10px; }
-.vt-key { flex: 0 1 140px; min-width: 96px; padding: 8px 10px; }
+.vt-key { flex: 0 1 120px; min-width: 72px; max-width: 140px; padding: 8px 10px; }
 .vt-pipeline-bar {
-  display: flex; flex-wrap: nowrap; align-items: center; gap: 8px;
+  display: flex; flex-wrap: nowrap; align-items: flex-start; gap: 8px;
   margin: 0 0 8px; min-height: 32px;
+  width: 100%; max-width: 100%; min-width: 0;
+  box-sizing: border-box;
 }
 .vt-pipeline-empty { color: var(--text-muted); font-size: 12px; white-space: nowrap; }
 .vt-chips {
-  display: flex; flex-wrap: nowrap; gap: 6px; align-items: center; flex: 1;
-  overflow-x: auto; overflow-y: hidden; min-width: 0;
-  scrollbar-width: thin;
+  display: flex; flex-wrap: wrap; gap: 6px; align-items: center; flex: 1 1 auto;
+  min-width: 0; max-width: 100%;
+  overflow: hidden;
 }
 .vt-io { margin: 8px 0; }
 .vt-io-hd {
@@ -126,6 +129,7 @@ html.vt-ext-shell[data-vt-mode="float"] body {
 .vt-chip {
   display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 999px;
   background: var(--surface-alt); border: 1px solid var(--border); font-size: 12px; font-weight: 700;
+  max-width: 100%; flex: 0 1 auto;
 }
 .vt-chip button { border: none; background: transparent; color: var(--error); cursor: pointer; font-weight: 800; }
 .vt-result {
@@ -216,6 +220,9 @@ html.vt-ext-shell[data-vt-mode="float"] body {
   box-shadow: none;
   background: transparent;
   border-radius: 0;
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
 }
 .vt-ext-body .vt-area {
   min-height: 72px;

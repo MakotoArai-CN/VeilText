@@ -1,0 +1,13 @@
+{
+  "name": "veiltext-workspace",
+  "private": true,
+  "workspaces": ["apps/*", "packages/*"],
+  "scripts": {
+    "dev:web": "bun run --cwd apps/web dev",
+    "build:web": "bun run --cwd apps/web build",
+    "dev:ext": "bun run --cwd apps/extension dev",
+    "build:ext": "bun run --cwd apps/extension build",
+    "build:wasm": "zig build wasm --release=small",
+    "build:all": "bun run build:wasm && bun run build:web && bun run build:ext"
+  }
+}

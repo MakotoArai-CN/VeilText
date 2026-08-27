@@ -5,15 +5,25 @@ const std = @import("std");
 // ═══════════════════════════════════════════════════════════════════
 
 pub const HashAlgorithm = enum {
+    sha1,
     sha256,
+    sha384,
     sha512,
+    sha3_256,
+    sha3_512,
+    blake2b_256,
     blake3,
     md5,
 
     pub fn name(self: HashAlgorithm) []const u8 {
         return switch (self) {
+            .sha1 => "SHA-1",
             .sha256 => "SHA-256",
+            .sha384 => "SHA-384",
             .sha512 => "SHA-512",
+            .sha3_256 => "SHA3-256",
+            .sha3_512 => "SHA3-512",
+            .blake2b_256 => "BLAKE2b-256",
             .blake3 => "BLAKE3",
             .md5 => "MD5",
         };
@@ -21,8 +31,13 @@ pub const HashAlgorithm = enum {
 
     pub fn digestLen(self: HashAlgorithm) usize {
         return switch (self) {
+            .sha1 => 20,
             .sha256 => 32,
+            .sha384 => 48,
             .sha512 => 64,
+            .sha3_256 => 32,
+            .sha3_512 => 64,
+            .blake2b_256 => 32,
             .blake3 => 32,
             .md5 => 16,
         };
@@ -37,14 +52,41 @@ pub const HashAlgorithm = enum {
 pub fn hashBytes(algorithm: HashAlgorithm, data: []const u8) [64]u8 {
     var result: [64]u8 = undefined;
     switch (algorithm) {
+        .sha1 => {
+            var hash: [20]u8 = undefined;
+            std.crypto.hash.Sha1.hash(data, &hash, .{});
+            @memcpy(result[0..20], &hash);
+            @memset(result[20..], 0);
+        },
         .sha256 => {
             var hash: [32]u8 = undefined;
             std.crypto.hash.sha2.Sha256.hash(data, &hash, .{});
             @memcpy(result[0..32], &hash);
             @memset(result[32..], 0);
         },
+        .sha384 => {
+            var hash: [48]u8 = undefined;
+            std.crypto.hash.sha2.Sha384.hash(data, &hash, .{});
+            @memcpy(result[0..48], &hash);
+            @memset(result[48..], 0);
+        },
         .sha512 => {
             std.crypto.hash.sha2.Sha512.hash(data, &result, .{});
+        },
+        .sha3_256 => {
+            var hash: [32]u8 = undefined;
+            std.crypto.hash.sha3.Sha3_256.hash(data, &hash, .{});
+            @memcpy(result[0..32], &hash);
+            @memset(result[32..], 0);
+        },
+        .sha3_512 => {
+            std.crypto.hash.sha3.Sha3_512.hash(data, &result, .{});
+        },
+        .blake2b_256 => {
+            var hash: [32]u8 = undefined;
+            std.crypto.hash.blake2.Blake2b256.hash(data, &hash, .{});
+            @memcpy(result[0..32], &hash);
+            @memset(result[32..], 0);
         },
         .blake3 => {
             var hash: [32]u8 = undefined;
@@ -151,4 +193,18 @@ test "hmac produces consistent output" {
 
     const c = hmacSha256("hello", "different-key");
     try std.testing.expect(!std.mem.eql(u8, &a, &c));
+}
+
+test "hashHex SHA3-256" {
+    const allocator = std.testing.allocator;
+    const hex = try hashHex(allocator, .sha3_256, "hello");
+    defer allocator.free(hex);
+    try std.testing.expect(hex.len == 64);
+}
+
+test "hashHex BLAKE2b-256" {
+    const allocator = std.testing.allocator;
+    const hex = try hashHex(allocator, .blake2b_256, "hello");
+    defer allocator.free(hex);
+    try std.testing.expect(hex.len == 64);
 }

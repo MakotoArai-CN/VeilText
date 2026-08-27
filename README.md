@@ -8,9 +8,10 @@ VeilText is a self-hosted text encryption, encoding, and generation toolkit buil
 
 - **Composable pipelines**: chain Base encodings, symmetric encryption, hashes, JS obfuscation formats, and Brainfuck codecs.
 - **Smart decode**: automatically detects likely ciphertext/encoding layers and recursively decodes them.
-- **Base codecs**: Base16, Base32, Base58, Base64, Base85. Base64 accepts padded, unpadded, URL-safe, and whitespace-pasted input.
-- **Symmetric encryption**: AES-256-GCM, ChaCha20-Poly1305, XChaCha20-Poly1305, and OpenSSL/CryptoJS-compatible AES-256-CBC `Salted__` payloads.
-- **Hashes**: SHA-256, SHA-512, BLAKE3, MD5.
+- **Base codecs**: Base16, Base32, Base58, Base64, Base64URL, Base85. Base64 accepts padded, unpadded, URL-safe, and whitespace-pasted input.
+- **Symmetric encryption**: AES-128/256-GCM, ChaCha20-Poly1305, XChaCha20-Poly1305, XSalsa20-Poly1305, and OpenSSL/CryptoJS-compatible AES-256-CBC `Salted__` payloads.
+- **Hashes**: SHA-256/384/512, SHA3-256/512, BLAKE2b-256, BLAKE3, MD5.
+- **Text transforms**: ROT13, XOR (key required), URL percent-encoding.
 - **JS and Brainfuck codecs**: Hex Escape, Unicode Escape, Binary String, JJEncode, AAEncode, JSFuck, Eval Wrap, Constructor Wrap, Base36 ToString, Brainfuck, Brainfuck Emoji.
 - **Puzzle mode**: split text into transport-safe Base64 pieces and merge them later.
 - **Template generator**: date, random values, UUIDs, word banks, Genshin character data, and custom template chips. See [template reference](docs/TEMPLATES.md).
@@ -116,13 +117,29 @@ The HTTP API is documented in [docs/API.md](docs/API.md). Main routes:
 
 | Category | IDs |
 | --- | --- |
-| Base | `base16`, `base32`, `base58`, `base64`, `base85` |
-| Symmetric | `aes_256_gcm`, `chacha20_poly1305`, `xchacha20_poly1305`, `aes_256_cbc` |
-| Hash | `sha256`, `sha512`, `blake3`, `md5` |
+| Base | `base16`, `base32`, `base58`, `base64`, `base64url`, `base85` |
+| Symmetric | `aes_128_gcm`, `aes_256_gcm`, `chacha20_poly1305`, `xchacha20_poly1305`, `xsalsa20_poly1305`, `aes_256_cbc`, `sm4_cbc` |
+| Hash | `sha256`, `sha384`, `sha512`, `sha3_256`, `sha3_512`, `blake2b_256`, `blake3`, `md5`, `sm3` |
+| Text | `rot13`, `xor`, `url_encode`, `emoji_text`, `ecoji` |
 | JS codecs | `js_hex_escape`, `js_unicode_escape`, `js_binary_string`, `js_jjencode`, `js_aaencode`, `js_jsfuck`, `js_eval_wrap`, `js_constructor_wrap`, `js_base36_tostring` |
 | Brainfuck | `bf_text`, `bf_emoji` |
 
 The codebase also includes tested X25519, Ed25519, PBKDF2, and HKDF modules, but those are not currently exposed as Web UI pipeline steps.
+
+## Web Frontend & Browser Extension
+
+- Web SPA: `apps/web` (Bun + Vite + VanJS + shared CSS tokens in `packages/ui`)
+- Browser extension (MV3): `apps/extension` -> build to `extension/dist`
+- Shared WASM core package: `packages/core` (ABI v3, smartDecode)
+
+```bash
+bun install
+bun run build:wasm
+bun run dev:web
+bun run build:ext
+```
+
+Load unpacked extension from `extension/dist`.
 
 ## WebAssembly
 
@@ -145,6 +162,16 @@ veiltext_clear_result
 ```
 
 Full wasm ABI details are in [docs/WASM.md](docs/WASM.md).
+
+## Language Bindings
+
+HTTP and WASM bindings for other languages live under [`bindings/`](bindings/README.md):
+
+- Python: 
+- PHP: `bindings/python/veiltext.py`
+- Go: `bindings/go/veiltext.go`
+- C (libcurl): `bindings/c/veiltext_client.*`
+- JavaScript/TypeScript (WASM): `web/veiltext.js`
 
 ## Architecture
 

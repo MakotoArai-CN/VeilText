@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN" class="vt-ext-shell" data-vt-mode="popup">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>VeilText</title>
+    <style>
+      /* Fixed size must win over any later CSS height:100% (Chrome popup collapse). */
+      html.vt-ext-shell[data-vt-mode="popup"],
+      html.vt-ext-shell[data-vt-mode="popup"] body {
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 380px !important;
+        height: 560px !important;
+        min-width: 380px !important;
+        min-height: 560px !important;
+        max-width: 800px !important;
+        max-height: 600px !important;
+        overflow: hidden !important;
+        background: #f0faf8;
+      }
+      html.vt-ext-shell[data-vt-mode="popup"] #app {
+        width: 100% !important;
+        height: 100% !important;
+        min-height: 0 !important;
+        overflow: hidden !important;
+      }
+    </style>
+      <link rel="stylesheet" href="./assets/style-BFG51GCs.css" />
+  </head>
+  <body class="vt-ext-shell">
+    <div id="app"></div>
+    <script type="module" src="./popup.js"></script>
+  </body>
+</html>
